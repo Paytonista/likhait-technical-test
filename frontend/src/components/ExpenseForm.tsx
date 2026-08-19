@@ -2,7 +2,7 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { ExpenseFormData } from "../types";
 import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
@@ -21,6 +21,10 @@ export function ExpenseForm({
   onCancel,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
+
+
+  const today = new Date().toISOString().split("T")[0];
+  const [isValidDate, setIsValidDate] = useState(true);
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
       initialData,
@@ -43,6 +47,17 @@ export function ExpenseForm({
     value: category,
     label: category,
   }));
+
+  
+
+  const handleDateChange = (value: string) => {
+    if (value > today) {
+      setIsValidDate(false);
+      handleChange("date", today);
+    } else {
+      handleChange("date", value);
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
@@ -83,11 +98,17 @@ export function ExpenseForm({
         label="Date"
         type="date"
         value={formData.date}
-        onChange={(e) => handleChange("date", e.target.value)}
+        onChange={(e) => handleDateChange(e.target.value)}
         error={errors.date}
         fullWidth
         required
+        max={new Date().toISOString().split("T")[0]}
       />
+      {!isValidDate && (
+        <div style={{ color: "red", fontSize: "0.875rem" }}>
+          Date cannot be in the future. Adjusted to today's date.
+        </div>
+      )}
 
       <div style={buttonGroupStyle}>
         <Button
