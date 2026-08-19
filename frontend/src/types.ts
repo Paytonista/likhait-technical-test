@@ -12,12 +12,24 @@ export interface Expense {
   updated_at: string;
 }
 
+export interface Category {
+  id: number;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ExpenseFormData {
   amount: string;
   description: string;
   category: string;
   date: string;
 }
+
+export interface CategoryFormData {
+  name: string;
+}
+
 
 export interface MonthlySummary {
   totalExpenses: number;
