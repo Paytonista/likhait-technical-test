@@ -22,6 +22,8 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
   const [errors, setErrors] = useState<Partial<ExpenseFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  
+
   const handleChange = (field: keyof ExpenseFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error for this field when user starts typing

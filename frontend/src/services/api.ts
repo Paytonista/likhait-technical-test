@@ -2,7 +2,7 @@
  * API service for communicating with the backend
  */
 
-import { Expense, ExpenseFormData } from "../types";
+import {  Expense, Category, ExpenseFormData, CategoryFormData } from "../types";
 
 const API_BASE_URL = "http://localhost:3000/api";
 
@@ -36,9 +36,7 @@ export async function getExpenses(
 /**
  * Fetch all categories
  */
-export async function fetchCategories(): Promise<
-  Array<{ id: number; name: string }>
-> {
+export async function fetchCategories(): Promise<Category[]>{
   const response = await fetch(`${API_BASE_URL}/categories`);
   if (!response.ok) {
     throw new Error("Failed to fetch categories");
@@ -77,6 +75,33 @@ export async function createExpense(data: ExpenseFormData): Promise<Expense> {
 }
 
 /**
+ * Create a new category
+ */
+export async function createCategory(data: CategoryFormData): Promise<Category> {
+
+  const categoryData = {
+    name: data.name,
+  };
+
+  const response = await fetch(`${API_BASE_URL}/categories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ category: categoryData }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => null);
+    const message = errorBody?.errors?.[0] || "Failed to create category";
+    throw new Error(message);
+  }
+
+  return response.json();
+};
+
+
+/**
  * Update an existing expense
  */
 export async function updateExpense(
@@ -99,6 +124,28 @@ export async function updateExpense(
 }
 
 /**
+ * Update an existing category
+ */
+export async function updateCategory(
+  id: number,
+  data: Partial<CategoryFormData>,
+): Promise<Category> {
+  const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ category: data }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update category");
+  }
+
+  return response.json();
+}
+
+/**
  * Delete an expense
  */
 export async function deleteExpense(id: number): Promise<void> {
@@ -108,5 +155,19 @@ export async function deleteExpense(id: number): Promise<void> {
 
   if (!response.ok) {
     throw new Error("Failed to delete expense");
+  }
+}
+
+
+/**
+ * Delete a category
+ */
+export async function deleteCategory(id: number): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete category");
   }
 }
