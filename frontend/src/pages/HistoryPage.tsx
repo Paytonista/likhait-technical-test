@@ -21,10 +21,35 @@ const HistoryPage: React.FC = () => {
     const yearParam = params.get("year");
     const monthParam = params.get("month");
 
+    const year = yearParam ? parseInt(yearParam) : currentDate.getFullYear();
+    const month = monthParam ? parseInt(monthParam) : currentDate.getMonth() + 1;
+
+    return clampYearMonth(year, month);
+  };
+
+  const getCurrentYearMonth = () => {
+    const currentDate = new Date();
     return {
-      year: yearParam ? parseInt(yearParam) : currentDate.getFullYear(),
-      month: monthParam ? parseInt(monthParam) : currentDate.getMonth() + 1,
+      year: currentDate.getFullYear(),
+      month: currentDate.getMonth() + 1,
     };
+  }
+
+  const clampYearMonth = (year: number, month: number) => {
+    const currentYear = getCurrentYearMonth().year;
+    const currentMonth = getCurrentYearMonth().month;
+    let clamped = false;
+
+    if (year > currentYear) {
+      year = currentYear;
+      clamped = true;
+    }
+    if (year === currentYear && month > currentMonth) {
+      month = currentMonth;
+      clamped = true;
+    }
+    
+    return { year, month, clamped };
   };
 
   const initial = getInitialYearMonth();
@@ -62,13 +87,23 @@ const HistoryPage: React.FC = () => {
   };
 
   const handleYearChange = (year: number) => {
-    setSelectedYear(year);
-    updateURL(year, selectedMonth);
+    const validatedYear = clampYearMonth(year, selectedMonth);
+    if (validatedYear.clamped) {
+      alert("Selected year and month exceed the current date. Adjusting to the latest available date.");
+    }
+    setSelectedYear(validatedYear.year);
+    setSelectedMonth(validatedYear.month);
+    updateURL(validatedYear.year, validatedYear.month);
   };
 
   const handleMonthChange = (month: number) => {
-    setSelectedMonth(month);
-    updateURL(selectedYear, month);
+    const validatedMonth = clampYearMonth(selectedYear, month);
+    if (validatedMonth.clamped) {
+      alert("Selected year and month exceed the current date. Adjusting to the latest available date.");
+    }
+    setSelectedYear(validatedMonth.year);
+    setSelectedMonth(validatedMonth.month);
+    updateURL(validatedMonth.year, validatedMonth.month);
   };
 
   const handleAddExpense = async (data: ExpenseFormData) => {
@@ -146,16 +181,18 @@ const HistoryPage: React.FC = () => {
           <YearNavigation
             currentYear={selectedYear}
             onYearChange={handleYearChange}
+            thisYear={getCurrentYearMonth().year}
           />
         </div>
         <Button variant="primary" onClick={() => setIsModalOpen(true)}>
           Add Expense
         </Button>
-      </div>
+      </div>  
 
       <MonthNavigation
         currentMonth={selectedMonth}
         currentYear={selectedYear}
+      
         onMonthChange={handleMonthChange}
       />
 

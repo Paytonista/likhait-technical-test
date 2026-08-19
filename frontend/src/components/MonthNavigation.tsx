@@ -9,6 +9,7 @@ interface MonthNavigationProps {
   currentMonth: number;
   currentYear: number;
   onMonthChange: (month: number, year: number) => void;
+  
 }
 
 const MONTHS = [
@@ -31,6 +32,11 @@ export function MonthNavigation({
   currentYear,
   onMonthChange,
 }: MonthNavigationProps) {
+
+  const maxMonths = currentYear === new Date().getFullYear() ? new Date().getMonth() + 1 : 12;
+
+
+
   const handlePreviousMonth = () => {
     if (currentMonth === 1) {
       onMonthChange(12, currentYear - 1);
@@ -42,10 +48,13 @@ export function MonthNavigation({
   const handleNextMonth = () => {
     if (currentMonth === 12) {
       onMonthChange(1, currentYear + 1);
+    } else if (currentMonth < maxMonths) {
+      onMonthChange(currentMonth + 1, currentYear);
     } else {
       onMonthChange(currentMonth + 1, currentYear);
     }
   };
+
 
   const wrapperStyle: React.CSSProperties = {
     display: "flex",
@@ -130,7 +139,7 @@ export function MonthNavigation({
         ))}
       </div>
       <button
-        style={navigationButtonStyle}
+        style={currentMonth >= maxMonths ? { ...navigationButtonStyle, cursor: "not-allowed", opacity: 0.5 } : navigationButtonStyle}
         onClick={handleNextMonth}
         onMouseEnter={(e) => {
           e.currentTarget.style.background = COLORS.primary.p04;

@@ -4,12 +4,18 @@ import { COLORS } from "../constants/colors";
 interface YearNavigationProps {
   currentYear: number;
   onYearChange: (year: number) => void;
+  thisYear: number;
 }
 
 export function YearNavigation({
   currentYear,
   onYearChange,
+  thisYear,
 }: YearNavigationProps) {
+
+  const isMaxYear = currentYear >= thisYear ;
+
+
   const containerStyle: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
@@ -57,16 +63,24 @@ export function YearNavigation({
       </button>
       <div style={yearStyle}>{currentYear}</div>
       <button
-        style={buttonStyle}
+        style={isMaxYear ? { ...buttonStyle, cursor: "not-allowed", opacity: 0.5 } : buttonStyle}
         onClick={() => onYearChange(currentYear + 1)}
+        disabled={isMaxYear}
+        
         onMouseEnter={(e) => {
+          if (isMaxYear) return;
           e.currentTarget.style.background = COLORS.secondary.s02;
           e.currentTarget.style.borderColor = COLORS.secondary.s05;
         }}
         onMouseLeave={(e) => {
+          if (isMaxYear) return;
           e.currentTarget.style.background = "white";
           e.currentTarget.style.borderColor = COLORS.secondary.s04;
         }}
+
+        
+
+
       >
         →
       </button>
